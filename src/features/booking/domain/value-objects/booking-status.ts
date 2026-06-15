@@ -1,0 +1,10 @@
+export enum BookingStatus {
+  PENDING = "PENDING",
+  AWAITING_APPROVAL = "AWAITING_APPROVAL",
+  CONFIRMED = "CONFIRMED",
+  COMPLETED = "COMPLETED",
+  CANCELLED = "CANCELLED",
+  EXPIRED = "EXPIRED",
+}
+
+export const BOOKING_STATUS_VALUES = Object.values(BookingStatus);

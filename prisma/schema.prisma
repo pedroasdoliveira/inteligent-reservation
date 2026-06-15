@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CLIENT
+  PROVIDER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  AWAITING_APPROVAL
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum NotificationType {
+  APPROVAL_REQUEST
+  BOOKING_CONFIRMED
+  REMINDER
+  EXPIRY_WARNING
+}
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  IN_APP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         UserRole
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  providerProfile ProviderProfile?
+  clientBookings  Booking[]        @relation("ClientBookings")
+  providerBookings Booking[]       @relation("ProviderBookings")
+  bookingHistory  BookingHistory[]
+  auditLogs       AuditLog[]
+}
+
+model ProviderProfile {
+  id                  String @id @default(cuid())
+  userId              String @unique
+  businessName        String
+  minIntervalMinutes  Int    @default(15)
+  cancellationHours   Int    @default(24)
+  businessHours       Json
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Booking {
+  id         String        @id @default(cuid())
+  clientId   String
+  providerId String
+  startAt    DateTime
+  endAt      DateTime
+  status     BookingStatus @default(PENDING)
+  expiresAt  DateTime?
+  notes      String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  client   User             @relation("ClientBookings", fields: [clientId], references: [id])
+  provider User             @relation("ProviderBookings", fields: [providerId], references: [id])
+  history  BookingHistory[]
+
+  @@unique([providerId, startAt])
+  @@index([clientId])
+  @@index([status])
+}
+
+model BookingHistory {
+  id         String         @id @default(cuid())
+  bookingId  String
+  fromStatus BookingStatus?
+  toStatus   BookingStatus
+  actorId    String?
+  reason     String?
+  createdAt  DateTime       @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  actor   User?   @relation(fields: [actorId], references: [id])
+
+  @@index([bookingId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  entity    String
+  entityId  String
+  action    String
+  payload   Json?
+  userId    String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([entity, entityId])
+}
+
+model Notification {
+  id          String              @id @default(cuid())
+  type        NotificationType
+  channel     NotificationChannel
+  status      NotificationStatus  @default(PENDING)
+  payload     Json
+  scheduledFor DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([status])
+  @@index([scheduledFor])
+}
