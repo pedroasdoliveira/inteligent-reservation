@@ -17,10 +17,10 @@ server state → GraphQL
 ui state → Zustand
 
 styled-components:
-Para componentes maiores, mais detalhados e complexos
+Para componentes complexos que precisam de abstração
 
 Tailwind CSS:
-Para componentes menores e estilizações rapidas
+Para componentes simples seguindo o arquivo de configuraçõ de Design System do Tailwind CSS
 
 ✔ tokens
 
