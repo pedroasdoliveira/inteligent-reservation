@@ -30,3 +30,11 @@ export class ValidationError extends DomainError {
     super(message);
   }
 }
+
+export class SlotConflictError extends DomainError {
+  readonly code = "SLOT_CONFLICT_ERROR";
+
+  constructor(message: string) {
+    super(`The requested time slot conflicts with an existing booking: ${message}`);
+  }
+}
